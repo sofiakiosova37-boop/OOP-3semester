@@ -112,3 +112,17 @@ class Group:
 
     def __getitem__(self, index):
         return self._students[index]
+
+   # --- розрахунки по групі ---
+    def _with_grades(self):
+        return [s for s in self._students if s.average() is not None]
+
+    def average(self):
+        avgs = [s.average() for s in self._with_grades()]
+        return sum(avgs) / len(avgs) if avgs else None
+
+    def success_rate(self):
+        return self._percent(lambda s: s.is_successful())
+
+    def quality_rate(self):
+        return self._percent(lambda s: s.has_good_quality())
