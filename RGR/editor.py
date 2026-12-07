@@ -47,3 +47,34 @@ class TableEditor(ttk.Frame):
         self.history.clear()
         self.rebuild_columns()
         self.refresh()
+
+    def rebuild_columns(self):
+        
+        self.fields = [
+            NAME_FIELD,
+            ID_FIELD,
+            *self.group.get_subjects() if hasattr(self.group, "get_subjects") else self.group.subjects,
+            AVG_FIELD,
+            LABEL_FIELD,
+        ]
+        titles = [
+            "ПІБ",
+            "Залікова",
+            *(self.group.get_subjects() if hasattr(self.group, "get_subjects") else self.group.subjects),
+            "Середній бал",
+            "Оцінка",
+        ]
+        col_ids = [f"c{i}" for i in range(len(self.fields))]
+        self.tree["columns"] = col_ids
+
+        for i, (col_id, title) in enumerate(zip(col_ids, titles)):
+            self.tree.heading(col_id, text=title)
+            is_name = i == 0
+            anchor = "w" if i in (0, 1, len(col_ids) - 1) else "center"
+            self.tree.column(
+                col_id,
+                width=220 if is_name else 110,
+                minwidth=70,
+                stretch=is_name,
+                anchor=anchor,
+            )
