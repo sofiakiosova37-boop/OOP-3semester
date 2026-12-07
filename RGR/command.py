@@ -90,3 +90,30 @@ class DeleteStudentCommand(Command):
 
     def undo(self):
         self._group.add(self._student, self._index)
+
+class CommandHistory:
+    def __init__(self, limit=100):
+        self._stack = []
+        self._limit = limit
+
+    def do(self, command):
+        command.execute()
+        self._stack.append(command)
+        if len(self._stack) > self._limit:
+            self._stack.pop(0)
+
+    def can_undo(self):
+        return bool(self._stack)
+
+    def undo_description(self):
+        return self._stack[-1].description if self._stack else None
+
+    def undo(self):
+        if not self._stack:
+            return None
+        command = self._stack.pop()
+        command.undo()
+        return command
+
+    def clear(self):
+        self._stack.clear()
