@@ -40,3 +40,10 @@ class TableEditor(ttk.Frame):
         self.tree.bind("<Double-1>", self.on_double_click)
         self.tree.bind("<Button-1>", self.on_single_click)
         self.set_group(group)
+
+    def set_group(self, group):
+        self.cancel_edit()
+        self.group = group
+        self.history.clear()
+        self.rebuild_columns()
+        self.refresh()
