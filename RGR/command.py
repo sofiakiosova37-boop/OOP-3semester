@@ -24,3 +24,37 @@ class EditCellCommand(Command):
         self._field = field                
         self._new = new_value
         self._old = self._read()
+
+    @property
+    def description(self):
+        return f"редагування комірки ({self._student.name}, {self._field})"
+
+    def execute(self):
+        self._write(self._new)
+
+    def undo(self):
+        self._write(self._old)
+
+    def _read(self):
+        if self._field == NAME_FIELD:
+            return self._student.name
+        if self._field == ID_FIELD:
+            return self._student.record_id
+        return self._student.get_grade(self._field)
+
+    def _write(self, value):
+        if self._field == NAME_FIELD:
+            value = str(value).strip()
+            if not value:
+                raise ValueError("ПІБ не може бути порожнім")
+            self._student.name = value
+        elif self._field == ID_FIELD:
+            value = str(value).strip()
+            if not value:
+                raise ValueError("Номер залікової не може бути порожнім")
+            other = self._group.find(value)
+            if other is not None and other is not self._student:
+                raise ValueError(f"Студент із номером {value} уже є")
+            self._student.record_id = value
+        else:
+            self._student.set_grade(self._field, value)
