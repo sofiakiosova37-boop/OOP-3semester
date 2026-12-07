@@ -60,3 +60,24 @@ class Student:
     def label(self):
         avg = self.average()
         return "-" if avg is None else grade_label(avg)
+
+class Group:
+    def __init__(self, name="Група"):
+        self.name = name
+        self._students = []
+        self._subjects = []
+
+# --- предмети ---
+    @property
+    def subjects(self):
+        return list(self._subjects)
+
+    def add_subject(self, subject):
+        if subject in self._subjects:
+            raise ValueError(f"Предмет «{subject}» уже існує")
+        self._subjects.append(subject)
+
+    def remove_subject(self, subject):
+        self._subjects.remove(subject)
+        for s in self._students:
+            s.remove_subject(subject)
