@@ -126,3 +126,31 @@ class Group:
 
     def quality_rate(self):
         return self._percent(lambda s: s.has_good_quality())
+
+    def _percent(self, predicate):
+        rated = self._with_grades()
+        if not rated:
+            return 0.0
+        return 100.0 * sum(1 for s in rated if predicate(s)) / len(rated)
+
+    def best(self):
+        ranked = self.rating()
+        return ranked[0] if ranked else None
+
+    def worst(self):
+        ranked = self.rating()
+        return ranked[-1] if ranked else None
+
+    def rating(self):
+        return sorted(self._with_grades(), reverse=True)
+
+    def subject_average(self, subject):
+        grades = [s.get_grade(subject) for s in self._students
+                  if s.get_grade(subject) is not None]
+        return sum(grades) / len(grades) if grades else None
+
+    def distribution(self):
+        result = {label: 0 for _, label in GRADE_SCALE}
+        for s in self._with_grades():
+            result[s.label()] += 1
+        return result
