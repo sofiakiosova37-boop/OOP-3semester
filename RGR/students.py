@@ -74,10 +74,41 @@ class Group:
 
     def add_subject(self, subject):
         if subject in self._subjects:
-            raise ValueError(f"Предмет «{subject}» уже існує")
+            raise ValueError(f"Предмет {subject} уже існує")
         self._subjects.append(subject)
 
     def remove_subject(self, subject):
         self._subjects.remove(subject)
         for s in self._students:
             s.remove_subject(subject)
+
+# --- студенти ---
+    def add(self, student, index=None):
+        if self.find(student.record_id) is not None:
+            raise ValueError(f"Студент із номером {student.record_id} уже є")
+        if index is None:
+            self._students.append(student)
+        else:
+            self._students.insert(index, student)
+
+    def remove(self, record_id):
+        student = self.find(record_id)
+        if student is None:
+            raise KeyError(record_id)
+        self._students.remove(student)
+        return student
+
+    def find(self, record_id):
+        for s in self._students:
+            if s.record_id == record_id:
+                return s
+        return None
+
+    def __iter__(self):
+        return iter(self._students)
+
+    def __len__(self):
+        return len(self._students)
+
+    def __getitem__(self, index):
+        return self._students[index]
