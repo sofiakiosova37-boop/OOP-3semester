@@ -58,3 +58,18 @@ class EditCellCommand(Command):
             self._student.record_id = value
         else:
             self._student.set_grade(self._field, value)
+
+class AddStudentCommand(Command):
+    def __init__(self, group, student):
+        self._group = group
+        self._student = student
+
+    @property
+    def description(self):
+        return f"додавання студента {self._student.name}"
+
+    def execute(self):
+        self._group.add(self._student)
+
+    def undo(self):
+        self._group.remove(self._student.record_id)
