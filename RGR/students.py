@@ -36,3 +36,27 @@ class Student:
             raise ValueError(f"Бал має бути від {MIN_GRADE} до {MAX_GRADE}")
         self._grades[subject] = value
 
+    def get_grade(self, subject):
+        return self._grades.get(subject)  
+    
+    def remove_subject(self, subject):
+        self._grades.pop(subject, None)    
+
+# --- розрахунки ---
+    def average(self):
+        if not self._grades:
+            return None
+        return sum(self._grades.values()) / len(self._grades)
+
+    def debts(self):
+        return sum(1 for g in self._grades.values() if g < PASS_MARK)
+
+    def is_successful(self):
+        return bool(self._grades) and self.debts() == 0
+
+    def has_good_quality(self):
+        return bool(self._grades) and min(self._grades.values()) >= GOOD_MARK
+
+    def label(self):
+        avg = self.average()
+        return "-" if avg is None else grade_label(avg)
