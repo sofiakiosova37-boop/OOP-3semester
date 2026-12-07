@@ -73,3 +73,20 @@ class AddStudentCommand(Command):
 
     def undo(self):
         self._group.remove(self._student.record_id)
+
+class DeleteStudentCommand(Command):
+    def __init__(self, group, student):
+        self._group = group
+        self._student = student
+        self._index = None
+
+    @property
+    def description(self):
+        return f"видалення студента {self._student.name}"
+
+    def execute(self):
+        self._index = list(self._group).index(self._student)
+        self._group.remove(self._student.record_id)
+
+    def undo(self):
+        self._group.add(self._student, self._index)
