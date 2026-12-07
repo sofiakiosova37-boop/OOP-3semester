@@ -49,18 +49,18 @@ class TableEditor(ttk.Frame):
         self.refresh()
 
     def rebuild_columns(self):
-        
+        subjects = self.group.get_subjects() if hasattr(self.group, "get_subjects") else self.group.subjects
         self.fields = [
             NAME_FIELD,
             ID_FIELD,
-            *self.group.get_subjects() if hasattr(self.group, "get_subjects") else self.group.subjects,
+            *subjects,
             AVG_FIELD,
             LABEL_FIELD,
         ]
         titles = [
             "ПІБ",
             "Залікова",
-            *(self.group.get_subjects() if hasattr(self.group, "get_subjects") else self.group.subjects),
+            *subjects,
             "Середній бал",
             "Оцінка",
         ]
