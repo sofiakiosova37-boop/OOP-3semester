@@ -18,6 +18,14 @@ def grade_label(score):
             return label
     return GRADE_SCALE[-1][1]
 
+UA_ALPHABET = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя"
+def name_key(name):
+    key = []
+    for ch in name.lower():
+        index = UA_ALPHABET.find(ch)
+        key.append(index if index >= 0 else (-1 if ch == " " else 100 + ord(ch)))
+    return key
+
 class Student:
     def __init__(self, name, record_id):
         self.name = name
@@ -61,6 +69,10 @@ class Student:
         avg = self.average()
         return "-" if avg is None else grade_label(avg)
 
+    def rename_subject(self, old, new):
+        if old in self.grades:
+            self.grades[new] = self.grades.pop(old)
+
 class Group:
     def __init__(self, name="Група"):
         self.name = name
@@ -76,6 +88,16 @@ class Group:
         if subject in self._subjects:
             raise ValueError(f"Предмет {subject} уже існує")
         self._subjects.append(subject)
+
+    def rename_subject(self, old, new):
+        new = new.strip()
+        if not new:
+            raise ValueError("Назва предмета не може бути порожньою")
+        if new != old and new in self._subjects:
+            raise ValueError(f"Предмет «{new}» уже існує")
+        self._subjects[self._subjects.index(old)] = new
+        for student in self._students:
+            student.rename_subject(old, new)
 
     def remove_subject(self, subject):
         self._subjects.remove(subject)
@@ -103,6 +125,21 @@ class Group:
             if s.record_id == record_id:
                 return s
         return None
+
+    def get_order(self):
+        return list(self._students)
+
+    def set_order(self, students):
+        self._students = list(students)
+
+    def sort_by_name(self, descending=False):
+        self._students.sort(key=lambda s: name_key(s.name), reverse=descending)
+
+    def sort_by_average(self, descending=True):
+        rated = [s for s in self._students if s.average() is not None]
+        unrated = [s for s in self._students if s.average() is None]
+        rated.sort(key=lambda s: s.average(), reverse=descending)
+        self._students = rated + unrated
 
     def __iter__(self):
         return iter(self._students)

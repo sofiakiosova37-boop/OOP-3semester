@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import traceback
 
-from command import CommandHistory
+from command import CommandHistory, SORT_AVERAGE, SORT_NAME
 from editor import TableEditor
 from files import FileFormatError, TsvStorage
 from students import Group
@@ -151,6 +151,18 @@ class MainWindow:
         self.edit_menu.add_command(label="Додати студента", command=self.add_student)
         self.edit_menu.add_command(label="Видалити студента", command=self.delete_student)
         menubar.add_cascade(label="Правка", menu=self.edit_menu)
+       
+        sort_menu = tk.Menu(menubar, tearoff=0)
+        sort_menu.add_command(label="За ПІБ (А → Я)",
+                              command=lambda: self.editor.sort_by(SORT_NAME, False))
+        sort_menu.add_command(label="За ПІБ (Я → А)",
+                              command=lambda: self.editor.sort_by(SORT_NAME, True))
+        sort_menu.add_separator()
+        sort_menu.add_command(label="За балом (від кращих до гірших)",
+                              command=lambda: self.editor.sort_by(SORT_AVERAGE, True))
+        sort_menu.add_command(label="За балом (від гірших до кращих)",
+                              command=lambda: self.editor.sort_by(SORT_AVERAGE, False))
+        menubar.add_cascade(label="Сортування", menu=sort_menu)
 
         calc_menu = tk.Menu(menubar, tearoff=0)
         calc_menu.add_command(label="Статистика групи", command=self.show_statistics)
@@ -179,8 +191,6 @@ class MainWindow:
                    "o": self.open_file, "n": self.new_group}
         for key, action in actions.items():
             self.root.bind(f"<Control-{key}>", lambda e, a=action: a())
-        # Ctrl+літера при українській/російській розкладці (лише Windows):
-        # keysym тоді кирилічний, тому розпізнаємо клавішу за кодом.
         if sys.platform == "win32":
             codes = {90: self.undo, 83: self.save_file, 79: self.open_file, 78: self.new_group}
             self.root.bind("<Control-KeyPress>",
@@ -188,7 +198,6 @@ class MainWindow:
 
     # --- стан інтерфейсу -------------------------------------------------
     def _on_change(self):
-        """Викликається таблицею після кожної зміни даних."""
         self.modified = True
         self._update_ui()
 
@@ -216,7 +225,6 @@ class MainWindow:
         return group
 
     def _confirm_discard(self):
-        """Перед закриттям/заміною даних: запропонувати зберегти зміни."""
         if not self.modified:
             return True
         answer = messagebox.askyesnocancel(APP_TITLE, "Зберегти зміни перед продовженням?")

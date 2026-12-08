@@ -4,6 +4,8 @@ from students import Group, Student
 
 NAME_FIELD = "name"
 ID_FIELD = "record_id"
+SORT_NAME = "name"
+SORT_AVERAGE = "average"
 
 class Command(ABC):
     @property
@@ -90,6 +92,43 @@ class DeleteStudentCommand(Command):
 
     def undo(self):
         self._group.add(self._student, self._index)
+
+class RenameSubjectCommand(Command):
+    def __init__(self, group, old_name, new_name):
+        self._group = group
+        self._old = old_name
+        self._new = new_name.strip()
+
+    @property
+    def description(self):
+        return f"перейменування предмета {self._old}"
+
+    def execute(self):
+        self._group.rename_subject(self._old, self._new)
+
+    def undo(self):
+        self._group.rename_subject(self._new, self._old)
+
+class SortCommand(Command):
+    def __init__(self, group, mode, descending):
+        self._group = group
+        self._mode = mode                 
+        self._descending = descending
+        self._old_order = None
+
+    @property
+    def description(self):
+        return "сортування за ПІБ" if self._mode == SORT_NAME else "сортування за балом"
+
+    def execute(self):
+        self._old_order = self._group.get_order()
+        if self._mode == SORT_NAME:
+            self._group.sort_by_name(self._descending)
+        else:
+            self._group.sort_by_average(self._descending)
+
+    def undo(self):
+        self._group.set_order(self._old_order)
 
 class CommandHistory:
     def __init__(self, limit=100):
