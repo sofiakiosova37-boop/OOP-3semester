@@ -159,3 +159,46 @@ class TableEditor(ttk.Frame):
         entry.bind("<Escape>", lambda e: self.cancel_edit())
 
         self.edit_info = (entry, student, field)
+
+    def commit_edit(self, event=None):
+
+
+    def cancel_edit(self):
+        if not self.edit_info:
+            return
+        entry = self.edit_info[0]
+        self.edit_info = None
+        entry.destroy()
+
+    def add_student(self):
+        student = Student("Новий студент", self.next_record_id())
+        self.history.do(AddStudentCommand(self.group, student))
+        self.refresh(select=student)
+        if self.on_change:
+            self.on_change()
+        return student
+
+    def delete_selected(self):
+        student = self.selected_student()
+        if student is None:
+            return False
+        self.history.do(DeleteStudentCommand(self.group, student))
+        self.refresh()
+        if self.on_change:
+            self.on_change()
+        return True
+
+    def undo(self):
+        self.cancel_edit()
+        command = self.history.undo()
+        if command is not None:
+            self.refresh()
+            if self.on_change:
+                self.on_change()
+        return command
+
+    def next_record_id(self):
+        number = len(self.group) + 1
+        while self.group.find(str(number)) is not None:
+            number += 1
+        return str(number)
