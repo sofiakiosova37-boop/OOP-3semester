@@ -113,3 +113,22 @@ class TableEditor(ttk.Frame):
             return "" if label == "-" else label
         grade = student.get_grade(field)
         return "" if grade is None else str(grade)
+
+    def selected_student(self):
+        selected = self.tree.selection()
+        if not selected:
+            return None
+        return self.row_students.get(selected[0])
+
+    def on_single_click(self, event):
+        self.cancel_edit()
+
+    def on_double_click(self, event):
+        if self.tree.identify_region(event.x, event.y) != "cell":
+            return
+        iid = self.tree.identify_row(event.y)
+        col = self.tree.identify_column(event.x)  
+        if not iid or not col:
+            return
+        col_index = int(col[1:]) - 1
+        self.begin_edit(iid, col_index)
