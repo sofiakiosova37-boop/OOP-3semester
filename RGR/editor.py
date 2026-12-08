@@ -132,3 +132,30 @@ class TableEditor(ttk.Frame):
             return
         col_index = int(col[1:]) - 1
         self.begin_edit(iid, col_index)
+
+    def begin_edit(self, iid, col_index):
+        self.cancel_edit()
+        if col_index < 0 or col_index >= len(self.fields):
+            return
+        field = self.fields[col_index]
+        student = self.row_students.get(iid)
+        if field in READONLY_FIELDS or student is None:
+            return
+
+        box = self.tree.bbox(iid, f"c{col_index}")
+        if not box:
+            return
+
+        x, y, w, h = box
+        entry = ttk.Entry(self.tree)
+        entry.insert(0, self.cell_text(student, field))
+        entry.select_range(0, "end")
+        entry.icursor("end")
+        entry.place(x=x, y=y, width=w, height=h)
+        entry.focus_set()
+
+        entry.bind("<Return>", self.commit_edit)
+        entry.bind("<KP_Enter>", self.commit_edit)
+        entry.bind("<Escape>", lambda e: self.cancel_edit())
+
+        self.edit_info = (entry, student, field)
