@@ -161,7 +161,24 @@ class TableEditor(ttk.Frame):
         self.edit_info = (entry, student, field)
 
     def commit_edit(self, event=None):
+        if not self.edit_info:
+            return
+        entry, student, field = self.edit_info
+        new_value = entry.get().strip()
+        self.cancel_edit()
 
+        if new_value == self.cell_text(student, field):
+            return
+
+        try:
+            self.history.do(EditCellCommand(self.group, student, field, new_value))
+        except ValueError as err:
+            messagebox.showerror("Некоректне значення", str(err), parent=self)
+            return
+
+        self.refresh(select=student)
+        if self.on_change:
+            self.on_change()
 
     def cancel_edit(self):
         if not self.edit_info:
