@@ -13,6 +13,43 @@ APP_TITLE = "Успішність групи"
 FILE_TYPES = [("Текстові файли", "*.txt *.tsv"), ("Усі файли", "*.*")]
 DEFAULT_SUBJECTS = ("Математика", "Фізика", "Програмування")
 
+def _fmt(value, suffix=""):
+    return "—" if value is None else f"{value:.2f}{suffix}"
+
+
+def build_statistics_text(group):
+    lines = [
+        f"Група: {group.name}",
+        f"Кількість студентів: {len(group)}",
+        f"Середній бал групи: {_fmt(group.average())}",
+        f"Успішність (без боргів): {group.success_rate():.1f}%",
+        f"Якість знань (усі бали від 75): {group.quality_rate():.1f}%",
+    ]
+    best, worst = group.best(), group.worst()
+    if best is not None:
+        lines.append(f"Найкращий: {best.name} ({_fmt(best.average())})")
+        lines.append(f"Найгірший: {worst.name} ({_fmt(worst.average())})")
+    lines.append("")
+    lines.append("Середній бал за предметами:")
+    for subject in group.subjects:
+        lines.append(f"  {subject}: {_fmt(group.subject_average(subject))}")
+    lines.append("")
+    lines.append("Розподіл студентів за оцінками:")
+    for label, count in group.distribution().items():
+        lines.append(f"  {label}: {count}")
+    return "\n".join(lines)
+
+
+def build_rating_text(group):
+    ranked = group.rating()
+    if not ranked:
+        return "Немає студентів з виставленими оцінками."
+    lines = []
+    for place, student in enumerate(ranked, start=1):
+        lines.append(f"{place:>2}. {student.name} — {_fmt(student.average())} "
+                     f"({student.label()})")
+    return "\n".join(lines)
+
 class MainWindow:
     def __init__(self, path=None):
         self.root = tk.Tk()
