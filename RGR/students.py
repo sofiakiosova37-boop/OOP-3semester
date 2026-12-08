@@ -26,7 +26,7 @@ class Student:
 
     def set_grade(self, subject, value):
         if value is None or value == "":
-            self._grades.pop(subject, None)
+            self.grades.pop(subject, None)
             return
         try:
             value = int(value)
@@ -34,28 +34,28 @@ class Student:
             raise ValueError(f"Бал має бути цілим числом, отримано: {value!r}")
         if not MIN_GRADE <= value <= MAX_GRADE:
             raise ValueError(f"Бал має бути від {MIN_GRADE} до {MAX_GRADE}")
-        self._grades[subject] = value
+        self.grades[subject] = value
 
     def get_grade(self, subject):
-        return self._grades.get(subject)  
+        return self.grades.get(subject)  
     
     def remove_subject(self, subject):
-        self._grades.pop(subject, None)    
+        self.grades.pop(subject, None)    
 
 # --- розрахунки ---
     def average(self):
-        if not self._grades:
+        if not self.grades:
             return None
-        return sum(self._grades.values()) / len(self._grades)
+        return sum(self.grades.values()) / len(self.grades)
 
     def debts(self):
-        return sum(1 for g in self._grades.values() if g < PASS_MARK)
+        return sum(1 for g in self.grades.values() if g < PASS_MARK)
 
     def is_successful(self):
-        return bool(self._grades) and self.debts() == 0
+        return bool(self.grades) and self.debts() == 0
 
     def has_good_quality(self):
-        return bool(self._grades) and min(self._grades.values()) >= GOOD_MARK
+        return bool(self.grades) and min(self.grades.values()) >= GOOD_MARK
 
     def label(self):
         avg = self.average()
