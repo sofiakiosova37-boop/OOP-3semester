@@ -19,6 +19,10 @@ class TsvStorage(Storage):
     FIXED_COLUMNS = ["ПІБ", "Залікова"]
     ENCODING = "utf-8-sig" 
 
+    @staticmethod
+    def _cell(value):
+        return "" if value is None else str(value)
+
     def load(self, path):
         group = Group(os.path.splitext(os.path.basename(path))[0])
         with open(path, "r", encoding=self.ENCODING, newline="") as f:

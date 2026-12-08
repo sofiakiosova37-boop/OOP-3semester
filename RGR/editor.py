@@ -49,7 +49,7 @@ class TableEditor(ttk.Frame):
         self.refresh()
 
     def rebuild_columns(self):
-        subjects = self.group.get_subjects() if hasattr(self.group, "get_subjects") else self.group.subjects
+        subjects = self.group.subjects
         self.fields = [
             NAME_FIELD,
             ID_FIELD,
