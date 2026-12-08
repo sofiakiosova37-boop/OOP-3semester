@@ -142,7 +142,7 @@ class Group:
         return ranked[-1] if ranked else None
 
     def rating(self):
-        return sorted(self._with_grades(), reverse=True)
+        return sorted(self._with_grades(), key=lambda s: s.average(), reverse=True)
 
     def subject_average(self, subject):
         grades = [s.get_grade(subject) for s in self._students
