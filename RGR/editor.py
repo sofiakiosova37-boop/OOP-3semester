@@ -78,3 +78,38 @@ class TableEditor(ttk.Frame):
                 stretch=is_name,
                 anchor=anchor,
             )
+
+    def refresh(self, select=None):
+        self.cancel_edit()
+        if select is None:
+            select = self.selected_student()
+
+        self.tree.delete(*self.tree.get_children())
+        self.row_students.clear()
+
+        selected_iid = None
+        for student in self.group:
+            tags = ("debt",) if student.debts() else ()
+            values = [self.cell_text(student, field) for field in self.fields]
+            iid = self.tree.insert("", "end", values=values, tags=tags)
+            self.row_students[iid] = student
+            if student is select:
+                selected_iid = iid
+
+        if selected_iid:
+            self.tree.selection_set(selected_iid)
+            self.tree.see(selected_iid)
+
+    def cell_text(self, student, field):
+        if field == NAME_FIELD:
+            return student.name
+        if field == ID_FIELD:
+            return student.record_id
+        if field == AVG_FIELD:
+            avg = student.average()
+            return "" if avg is None else f"{avg:.2f}"
+        if field == LABEL_FIELD:
+            label = student.label()
+            return "" if label == "-" else label
+        grade = student.get_grade(field)
+        return "" if grade is None else str(grade)
