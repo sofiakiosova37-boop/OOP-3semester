@@ -42,9 +42,9 @@ class TsvStorage(Storage):
 
         for number, line in enumerate(lines[1:], start=2):
             if not line.strip():
-                continue                                    # пропускаємо порожні рядки
+                continue                                    
             cells = line.split(self.DELIMITER)
-            cells += [""] * (len(header) - len(cells))      # добиваємо короткі рядки
+            cells += [""] * (len(header) - len(cells))      
             student = Student(cells[0].strip(), cells[1].strip())
             try:
                 for subject, value in zip(subjects, cells[n_fixed:]):
