@@ -16,7 +16,6 @@ DEFAULT_SUBJECTS = ("Математика", "Фізика", "Програмув�
 def _fmt(value, suffix=""):
     return "—" if value is None else f"{value:.2f}{suffix}"
 
-
 def build_statistics_text(group):
     lines = [
         f"Група: {group.name}",
@@ -196,7 +195,7 @@ class MainWindow:
             self.root.bind("<Control-KeyPress>",
                            lambda e: codes[e.keycode]() if e.keycode in codes else None)
 
-    # --- стан інтерфейсу -------------------------------------------------
+    # стан інтерфейсу
     def _on_change(self):
         self.modified = True
         self._update_ui()
@@ -217,7 +216,7 @@ class MainWindow:
                  f"Успішність: {group.success_rate():.1f}%   |   "
                  f"Якість знань: {group.quality_rate():.1f}%")
 
-    # --- файли -------------------------------------------------------------
+    #  файли 
     def _empty_group(self):
         group = Group("Нова група")
         for subject in DEFAULT_SUBJECTS:
@@ -277,7 +276,7 @@ class MainWindow:
         self._update_ui()
         return True
 
-    # --- редагування -----------------------------------------------------------
+    # редагування 
     def undo(self):
         self.editor.undo()
 

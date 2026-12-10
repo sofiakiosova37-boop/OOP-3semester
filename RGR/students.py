@@ -50,7 +50,7 @@ class Student:
     def remove_subject(self, subject):
         self.grades.pop(subject, None)    
 
-# --- розрахунки ---
+#  розрахунки 
     def average(self):
         if not self.grades:
             return None
@@ -79,7 +79,7 @@ class Group:
         self._students = []
         self._subjects = []
 
-# --- предмети ---
+# предмети 
     @property
     def subjects(self):
         return list(self._subjects)
@@ -104,7 +104,7 @@ class Group:
         for s in self._students:
             s.remove_subject(subject)
 
-# --- студенти ---
+#  студенти
     def add(self, student, index=None):
         if self.find(student.record_id) is not None:
             raise ValueError(f"Студент із номером {student.record_id} уже є")
@@ -150,7 +150,7 @@ class Group:
     def __getitem__(self, index):
         return self._students[index]
 
-   # --- розрахунки по групі ---
+   #  розрахунки по групі 
     def _with_grades(self):
         return [s for s in self._students if s.average() is not None]
 
