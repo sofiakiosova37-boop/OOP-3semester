@@ -141,7 +141,7 @@ class MainWindow:
         menubar.add_cascade(label="Файл", menu=file_menu)
 
         self.edit_menu = tk.Menu(menubar, tearoff=0)
-        self.edit_menu.add_command(label="Відмінити", accelerator="Ctrl+Z",command=self.undo)                    # індекс 0
+        self.edit_menu.add_command(label="Відмінити", accelerator="Ctrl+Z",command=self.undo)                    
         self.edit_menu.add_separator()
         self.edit_menu.add_command(label="Додати студента", command=self.add_student)
         self.edit_menu.add_command(label="Видалити студента", command=self.delete_student)
