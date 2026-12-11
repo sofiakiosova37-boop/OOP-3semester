@@ -38,7 +38,6 @@ def build_statistics_text(group):
         lines.append(f"  {label}: {count}")
     return "\n".join(lines)
 
-
 def build_rating_text(group):
     ranked = group.rating()
     if not ranked:
@@ -79,7 +78,6 @@ class Tooltip:
             self._tip.destroy()
             self._tip = None
 
-
 class Toolbar(ttk.Frame):
     def __init__(self, master):
         super().__init__(master)
@@ -96,7 +94,6 @@ class Toolbar(ttk.Frame):
 
     def set_enabled(self, key, enabled):
         self._buttons[key].state(["!disabled"] if enabled else ["disabled"])
-
 
 class MainWindow:
     def __init__(self, path=None):
@@ -144,23 +141,18 @@ class MainWindow:
         menubar.add_cascade(label="Файл", menu=file_menu)
 
         self.edit_menu = tk.Menu(menubar, tearoff=0)
-        self.edit_menu.add_command(label="Відмінити", accelerator="Ctrl+Z",
-                                   command=self.undo)                    # індекс 0
+        self.edit_menu.add_command(label="Відмінити", accelerator="Ctrl+Z",command=self.undo)                    # індекс 0
         self.edit_menu.add_separator()
         self.edit_menu.add_command(label="Додати студента", command=self.add_student)
         self.edit_menu.add_command(label="Видалити студента", command=self.delete_student)
         menubar.add_cascade(label="Правка", menu=self.edit_menu)
        
         sort_menu = tk.Menu(menubar, tearoff=0)
-        sort_menu.add_command(label="За ПІБ (А → Я)",
-                              command=lambda: self.editor.sort_by(SORT_NAME, False))
-        sort_menu.add_command(label="За ПІБ (Я → А)",
-                              command=lambda: self.editor.sort_by(SORT_NAME, True))
+        sort_menu.add_command(label="За ПІБ (А → Я)",command=lambda: self.editor.sort_by(SORT_NAME, False))
+        sort_menu.add_command(label="За ПІБ (Я → А)", command=lambda: self.editor.sort_by(SORT_NAME, True))
         sort_menu.add_separator()
-        sort_menu.add_command(label="За балом (від кращих до гірших)",
-                              command=lambda: self.editor.sort_by(SORT_AVERAGE, True))
-        sort_menu.add_command(label="За балом (від гірших до кращих)",
-                              command=lambda: self.editor.sort_by(SORT_AVERAGE, False))
+        sort_menu.add_command(label="За балом (від кращих до гірших)", command=lambda: self.editor.sort_by(SORT_AVERAGE, True))
+        sort_menu.add_command(label="За балом (від гірших до кращих)", command=lambda: self.editor.sort_by(SORT_AVERAGE, False))
         menubar.add_cascade(label="Сортування", menu=sort_menu)
 
         calc_menu = tk.Menu(menubar, tearoff=0)
@@ -179,10 +171,8 @@ class MainWindow:
         bar.add_button("delete", "Видалити", self.delete_student, "Видалити виділеного студента")
         bar.add_button("undo", "Відмінити", self.undo, "Відмінити останню операцію (Ctrl+Z)")
         bar.add_separator()
-        bar.add_button("stats", "Статистика", self.show_statistics,
-                       "Середній бал, успішність, розподіл оцінок")
-        bar.add_button("rating", "Рейтинг", self.show_rating,
-                       "Студенти за спаданням середнього балу")
+        bar.add_button("stats", "Статистика", self.show_statistics, "Середній бал, успішність, розподіл оцінок")
+        bar.add_button("rating", "Рейтинг", self.show_rating, "Студенти за спаданням середнього балу")
         return bar
 
     def _bind_keys(self):
@@ -192,8 +182,7 @@ class MainWindow:
             self.root.bind(f"<Control-{key}>", lambda e, a=action: a())
         if sys.platform == "win32":
             codes = {90: self.undo, 83: self.save_file, 79: self.open_file, 78: self.new_group}
-            self.root.bind("<Control-KeyPress>",
-                           lambda e: codes[e.keycode]() if e.keycode in codes else None)
+            self.root.bind("<Control-KeyPress>", lambda e: codes[e.keycode]() if e.keycode in codes else None)
 
     # стан інтерфейсу
     def _on_change(self):
@@ -287,7 +276,7 @@ class MainWindow:
         if not self.editor.delete_selected():
             messagebox.showinfo(APP_TITLE, "Спочатку виберіть студента в таблиці.")
 
-    # --- розрахунки ----------------------------------------------------------
+    #  розрахунки 
     def show_statistics(self):
         self._show_text("Статистика групи", build_statistics_text(self.editor.group))
 

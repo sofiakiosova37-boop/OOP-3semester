@@ -8,7 +8,7 @@ class FileFormatError(Exception):
 
 class Storage(ABC):
     @abstractmethod
-    def load(self, path) -> Group:
+    def load(self, path):
         """Відкрити групу"""
     @abstractmethod
     def save(self, group, path):
